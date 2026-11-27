@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yojana Saathi</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px;background:#f6f8fa;color:#111}
+h1{color:#ff9933;margin:0}label{display:block;margin:10px 0 2px;font-weight:600}
+input,select,button{width:100%;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}
+button{background:#138808;color:#fff;border:0;margin-top:14px}.lang{width:auto;float:right;background:#fff;color:#000;border:1px solid #bbb;margin:0}
+.c{background:#fff;border-left:5px solid #138808;padding:10px;margin:10px 0;border-radius:8px}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:400}.chk input{width:auto}
+</style></head><body>
+<button class="lang" onclick="tg()">हिंदी / EN</button>
+<h1>Yojana Saathi</h1><p id="sub"></p>
+<form id="f" onsubmit="go(event)">
+<label id="l1"></label><input id="age" type="number" required>
+<label id="l2"></label><select id="gender"><option value="male">Male / पुरुष</option><option value="female">Female / महिला</option></select>
+<label id="l3"></label><select id="occ"><option value="farmer">Farmer / किसान</option><option value="student">Student / छात्र</option><option value="business">Small business / व्यापार</option><option value="other">Other / अन्य</option></select>
+<label id="l4"></label><input id="income" type="number" required>
+<label id="l5"></label><select id="cat"><option>General</option><option>OBC</option><option>SC</option><option>ST</option></select>
+<label class="chk"><input type="checkbox" id="bpl"><span id="l6"></span></label>
+<label class="chk"><input type="checkbox" id="house"><span id="l7"></span></label>
+<label class="chk"><input type="checkbox" id="bank"><span id="l8"></span></label>
+<label class="chk"><input type="checkbox" id="lpg"><span id="l9"></span></label>
+<label class="chk"><input type="checkbox" id="girl"><span id="l10"></span></label>
+<button id="btn"></button></form><div id="out"></div>
+<script>
+const API="https://bkouwlefjbbnda5h2c3hd7qy4m0lgpfn.lambda-url.ap-southeast-2.on.aws/";
+const T={en:["Find schemes you qualify for","Age","Gender","Occupation","Annual family income (Rs)","Category","BPL household","I own a pucca house","I have a bank account","I have an LPG connection","I have a girl child under 10","Check eligibility","Documents","Apply","schemes found"],
+hi:["जानें आप किन योजनाओं के पात्र हैं","आयु","लिंग","व्यवसाय","वार्षिक पारिवारिक आय (रु)","श्रेणी","बीपीएल परिवार","मेरे पास पक्का घर है","मेरा बैंक खाता है","मेरे पास एलपीजी कनेक्शन है","10 वर्ष से छोटी बेटी है","पात्रता जाँचें","दस्तावेज़","आवेदन करें","योजनाएँ मिलीं"]};
+let L="en";const ids=["sub","l1","l2","l3","l4","l5","l6","l7","l8","l9","l10","btn"];
+function r(){ids.forEach((i,k)=>document.getElementById(i).textContent=T[L][k])}
+function tg(){L=L=="en"?"hi":"en";r()}r();
+async function go(e){e.preventDefault();const g=i=>document.getElementById(i);
+const p={age:g("age").value,gender:g("gender").value,occ:g("occ").value,income:g("income").value,cat:g("cat").value,
+bpl:g("bpl").checked,house:g("house").checked,bank:g("bank").checked,lpg:g("lpg").checked,girl:g("girl").checked};
+const o=g("out");o.textContent="...";
+try{const res=await fetch(API,{method:"POST",body:JSON.stringify(p)});const d=await res.json();
+o.innerHTML="<h3>"+d.count+" "+T[L][14]+"</h3>"+d.schemes.map(s=>`<div class="c"><b>${s.n}</b><br>${s.b}<br><small>${T[L][12]}: ${s.d}</small><br><a href="${s.u}" target="_blank">${T[L][13]} →</a></div>`).join("")}
+catch(x){o.textContent="Error: "+x}}
+</script></body></html>
